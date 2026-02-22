@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Электротранспорт ремонт - Учет работ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        /* Главный вход */
+        .main-login {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            margin: 50px auto;
+        }
+        
+        .main-login h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+        }
+        
+        .main-login h1 i {
+            color: #667eea;
+            margin-right: 10px;
+        }
+        
+        .employees-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .employee-btn {
+            padding: 25px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .employee-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        
+        .employee-btn.nurkan { background: linear-gradient(135deg, #ff6b6b, #ee5253); color: white; }
+        .employee-btn.azamat { background: linear-gradient(135deg, #4ecdc4, #45b7af); color: white; }
+        .employee-btn.nuraaly { background: linear-gradient(135deg, #f9ca24, #f0932b); color: white; }
+        .employee-btn.adilet { background: linear-gradient(135deg, #a8e6cf, #6ab04c); color: white; }
+        
+        /* Основной интерфейс */
+        .main-interface {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .user-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .user-name span {
+            color: #667eea;
+        }
+        
+        .logout-btn {
+            padding: 10px 25px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: #c82333;
+            transform: scale(1.05);
+        }
+        
+        /* Форма добавления */
+        .add-form {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .add-form h2 {
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+        
+        .add-btn {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102,126,234,0.4);
+        }
+        
+        /* Статистика */
+        .stats-section {
+            margin-bottom: 30px;
+        }
+        
+        .stats-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(102,126,234,0.3);
+        }
+        
+        .stat-card h3 {
+            font-size: 1em;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        
+        .stat-card .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+        
+        .stat-card.total { background: linear-gradient(135deg, #2c3e50, #3498db); }
+        .stat-card.avg { background: linear-gradient(135deg, #16a085, #27ae60); }
+        .stat-card.max { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .stat-card.count { background: linear-gradient(135deg, #f39c12, #d35400); }
+        
+        /* Таблица работ */
+        .works-table-section {
+            margin-bottom: 30px;
+        }
+        
+        .works-table-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9em;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #333;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .employee-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            color: white;
+            font-size: 0.9em;
+            font-weight: bold;
+            display: inline-block;
+        }
+        
+        .badge-nurkan { background: #ff6b6b; }
+        .badge-azamat { background: #4ecdc4; }
+        .badge-nuraaly { background: #f9ca24; color: #333; }
+        .badge-adilet { background: #a8e6cf; color: #333; }
+        
+        /* Анализ всех действий */
+        .analysis-section {
+            background: linear-gradient(135deg, #141E30 0%, #243B55 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+        
+        .analysis-section h2 {
+            color: white;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8em;
+        }
+        
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+        }
+        
+        .analysis-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .analysis-card h3 {
+            margin-bottom: 20px;
+            color: #a8e6cf;
+            font-size: 1.3em;
+        }
+        
+        .analysis-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .analysis-item .label {
+            color: #ccc;
+        }
+        
+        .analysis-item .value {
+            font-weight: bold;
+            color: #a8e6cf;
+        }
+        
+        .employee-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .employee-stat-item {
+            background: rgba(255,255,255,0.15);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .employee-stat-item .name {
+            font-size: 1.1em;
+            margin-bottom: 5px;
+            color: #a8e6cf;
+        }
+        
+        .employee-stat-item .income {
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .employees-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Главный вход -->
+        <div id="mainLogin" class="main-login">
+            <h1>
+                <i>🔧</i>
+                Ремонт электротранспорта
+            </h1>
+            <p style="color: #666; margin-bottom: 20px;">Выберите сотрудника для входа</p>
+            <div class="employees-grid">
+                <button class="employee-btn nurkan" onclick="login('НУРКАН')">НУРКАН</button>
+                <button class="employee-btn azamat" onclick="login('АЗАМАТ')">АЗАМАТ</button>
+                <button class="employee-btn nuraaly" onclick="login('НУРААЛЫ')">НУРААЛЫ</button>
+                <button class="employee-btn adilet" onclick="login('АДИЛЕТ')">АДИЛЕТ</button>
+            </div>
+        </div>
+
+        <!-- Основной интерфейс (скрыт по умолчанию) -->
+        <div id="mainInterface" class="main-interface hidden">
+            <div class="header">
+                <div class="user-info">
+                    <div class="user-name">
+                        Работник: <span id="currentUser">НУРКАН</span>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">Выйти</button>
+            </div>
+
+            <!-- Форма добавления работы -->
+            <div class="add-form">
+                <h2>
+                    <i>📝</i>
+                    Добавить новую работу
+                </h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Товар</label>
+                        <input type="text" id="productName" placeholder="Наименование товара">
+                    </div>
+                    <div class="form-group">
+                        <label>Услуга</label>
+                        <input type="text" id="serviceName" placeholder="Вид услуги">
+                    </div>
+                    <div class="form-group">
+                        <label>Скидка (%)</label>
+                        <input type="number" id="discount" placeholder="0" min="0" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Чистый доход (сом)</label>
+                        <input type="number" id="income" placeholder="0" min="0">
+                    </div>
+                </div>
+                <button class="add-btn" onclick="addWork()">➕ Добавить работу</button>
+            </div>
+
+            <!-- Статистика -->
+            <div class="stats-section">
+                <h2>
+                    <i>📊</i>
+                    Статистика за все время
+                </h2>
+                <div class="stats-grid">
+                    <div class="stat-card total">
+                        <h3>Общий доход</h3>
+                        <div class="stat-value" id="totalIncome">0</div>
+                        <div style="font-size: 0.9em; margin-top: 5px;">сом</div>
+                    </div>
+                    <div class="stat-card avg">
+                        <h3>Средний чек</h3>
+                        <div class="stat-value" id="avgIncome">0</div>
+                        <div style="font-size: 0.9em; margin-top: 5px;">сом</div>
+                    </div>
+                    <div class="stat-card max">
+                        <h3>Макс. доход</h3>
+                        <div class="stat-value" id="maxIncome">0</div>
+                        <div style="font-size: 0.9em; margin-top: 5px;">сом</div>
+                    </div>
+                    <div class="stat-card count">
+                        <h3>Всего работ</h3>
+                        <div class="stat-value" id="totalWorks">0</div>
+                        <div style="font-size: 0.9em; margin-top: 5px;">шт</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Таблица работ -->
+            <div class="works-table-section">
+                <h2>
+                    <i>📋</i>
+                    История работ
+                </h2>
+                <div class="table-container">
+                    <table id="worksTable">
+                        <thead>
+                            <tr>
+                                <th>Дата</th>
+                                <th>Сотрудник</th>
+                                <th>Товар</th>
+                                <th>Услуга</th>
+                                <th>Скидка</th>
+                                <th>Чистый доход</th>
+                            </tr>
+                        </thead>
+                        <tbody id="worksTableBody">
+                            <!-- Данные будут добавлены через JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Анализ всех действий -->
+            <div class="analysis-section">
+                <h2>
+                    <i>📈</i>
+                    Анализ всех действий
+                </h2>
+                <div class="analysis-grid">
+                    <div class="analysis-card">
+                        <h3>Общая статистика</h3>
+                        <div class="analysis-item">
+                            <span class="label">Общий доход компании:</span>
+                            <span class="value" id="analysisTotalIncome">0 сом</span>
+                        </div>
+                        <div class="analysis-item">
+                            <span class="label">Всего выполнено работ:</span>
+                            <span class="value" id="analysisTotalWorks">0</span>
+                        </div>
+                        <div class="analysis-item">
+                            <span class="label">Средний доход на работу:</span>
+                            <span class="value" id="analysisAvgIncome">0 сом</span>
+                        </div>
+                        <div class="analysis-item">
+                            <span class="label">Максимальный доход за работу:</span>
+                            <span class="value" id="analysisMaxIncome">0 сом</span>
+                        </div>
+                        <div class="analysis-item">
+                            <span class="label">Средняя скидка:</span>
+                            <span class="value" id="analysisAvgDiscount">0%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="analysis-card">
+                        <h3>По сотрудникам</h3>
+                        <div class="employee-stats">
+                            <div class="employee-stat-item">
+                                <div class="name">НУРКАН</div>
+                                <div class="income" id="nurkanIncome">0 сом</div>
+                                <div style="font-size: 0.9em;" id="nurkanCount">0 работ</div>
+                            </div>
+                            <div class="employee-stat-item">
+                                <div class="name">АЗАМАТ</div>
+                                <div class="income" id="azamatIncome">0 сом</div>
+                                <div style="font-size: 0.9em;" id="azamatCount">0 работ</div>
+                            </div>
+                            <div class="employee-stat-item">
+                                <div class="name">НУРААЛЫ</div>
+                                <div class="income" id="nuraalyIncome">0 сом</div>
+                                <div style="font-size: 0.9em;" id="nuraalyCount">0 работ</div>
+                            </div>
+                            <div class="employee-stat-item">
+                                <div class="name">АДИЛЕТ</div>
+                                <div class="income" id="adiletIncome">0 сом</div>
+                                <div style="font-size: 0.9em;" id="adiletCount">0 работ</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="analysis-card">
+                        <h3>Топ товаров по доходу</h3>
+                        <div id="topProducts">
+                            <!-- Заполняется динамически -->
+                        </div>
+                    </div>
+
+                    <div class="analysis-card">
+                        <h3>Топ услуг по доходу</h3>
+                        <div id="topServices">
+                            <!-- Заполняется динамически -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Хранилище данных
+        let works = JSON.parse(localStorage.getItem('works')) || [];
+        let currentUser = null;
+
+        // Инициализация
+        function init() {
+            updateAllStats();
+        }
+
+        // Вход в систему
+        function login(userName) {
+            currentUser = userName;
+            document.getElementById('mainLogin').classList.add('hidden');
+            document.getElementById('mainInterface').classList.remove('hidden');
+            document.getElementById('currentUser').textContent = userName;
+            updateAllStats();
+        }
+
+        // Выход из системы
+        function logout() {
+            currentUser = null;
+            document.getElementById('mainLogin').classList.remove('hidden');
+            document.getElementById('mainInterface').classList.add('hidden');
+        }
+
+        // Добавление работы
+        function addWork() {
+            const product = document.getElementById('productName').value.trim();
+            const service = document.getElementById('serviceName').value.trim();
+            const discount = parseFloat(document.getElementById('discount').value) || 0;
+            const income = parseFloat(document.getElementById('income').value) || 0;
+
+            if (!product || !service) {
+                alert('Пожалуйста, заполните все поля');
+                return;
+            }
+
+            const work = {
+                id: Date.now(),
+                date: new Date().toLocaleString('ru-RU'),
+                employee: currentUser,
+                product: product,
+                service: service,
+                discount: discount,
+                income: income
+            };
+
+            works.push(work);
+            localStorage.setItem('works', JSON.stringify(works));
+
+            // Очистка формы
+            document.getElementById('productName').value = '';
+            document.getElementById('serviceName').value = '';
+            document.getElementById('discount').value = '';
+            document.getElementById('income').value = '';
+
+            updateAllStats();
+        }
+
+        // Обновление всей статистики
+        function updateAllStats() {
+            updateStats();
+            updateWorksTable();
+            updateAnalysis();
+        }
+
+        // Обновление основной статистики
+        function updateStats() {
+            const totalIncome = works.reduce((sum, work) => sum + work.income, 0);
+            const totalWorks = works.length;
+            const avgIncome = totalWorks > 0 ? (totalIncome / totalWorks).toFixed(2) : 0;
+            const maxIncome = works.length > 0 ? Math.max(...works.map(w => w.income)) : 0;
+
+            document.getElementById('totalIncome').textContent = totalIncome;
+            document.getElementById('totalWorks').textContent = totalWorks;
+            document.getElementById('avgIncome').textContent = avgIncome;
+            document.getElementById('maxIncome').textContent = maxIncome;
+        }
+
+        // Обновление таблицы работ
+        function updateWorksTable() {
+            const tbody = document.getElementById('worksTableBody');
+            tbody.innerHTML = '';
+
+            works.slice().reverse().forEach(work => {
+                const row = tbody.insertRow();
+                
+                // Получаем класс для бейджа сотрудника
+                let badgeClass = '';
+                switch(work.employee) {
+                    case 'НУРКАН': badgeClass = 'badge-nurkan'; break;
+                    case 'АЗАМАТ': badgeClass = 'badge-azamat'; break;
+                    case 'НУРААЛЫ': badgeClass = 'badge-nuraaly'; break;
+                    case 'АДИЛЕТ': badgeClass = 'badge-adilet'; break;
+                }
+
+                row.innerHTML = `
+                    <td>${work.date}</td>
+                    <td><span class="employee-badge ${badgeClass}">${work.employee}</span></td>
+                    <td>${work.product}</td>
+                    <td>${work.service}</td>
+                    <td>${work.discount}%</td>
+                    <td>${work.income} сом</td>
+                `;
+            });
+        }
+
+        // Обновление анализа
+        function updateAnalysis() {
+            // Общие показатели
+            const totalIncome = works.reduce((sum, work) => sum + work.income, 0);
+            const totalWorks = works.length;
+            const avgIncome = totalWorks > 0 ? (totalIncome / totalWorks).toFixed(2) : 0;
+            const maxIncome = works.length > 0 ? Math.max(...works.map(w => w.income)) : 0;
+            const avgDiscount = works.length > 0 ? 
+                (works.reduce((sum, work) => sum + work.discount, 0) / totalWorks).toFixed(2) : 0;
+
+            document.getElementById('analysisTotalIncome').textContent = totalIncome + ' сом';
+            document.getElementById('analysisTotalWorks').textContent = totalWorks;
+            document.getElementById('analysisAvgIncome').textContent = avgIncome + ' сом';
+            document.getElementById('analysisMaxIncome').textContent = maxIncome + ' сом';
+            document.getElementById('analysisAvgDiscount').textContent = avgDiscount + '%';
+
+            // Статистика по сотрудникам
+            const employees = ['НУРКАН', 'АЗАМАТ', 'НУРААЛЫ', 'АДИЛЕТ'];
+            employees.forEach(emp => {
+                const empWorks = works.filter(w => w.employee === emp);
+                const empIncome = empWorks.reduce((sum, w) => sum + w.income, 0);
+                document.getElementById(emp.toLowerCase() + 'Income').textContent = empIncome + ' сом';
+                document.getElementById(emp.toLowerCase() + 'Count').textContent = empWorks.length + ' работ';
+            });
+
+            // Топ товаров
+            updateTopProducts();
+            
+            // Топ услуг
+            updateTopServices();
+        }
+
+        // Обновление топа товаров
+        function updateTopProducts() {
+            const productStats = {};
+            works.forEach(work => {
+                if (!productStats[work.product]) {
+                    productStats[work.product] = {
+                        total: 0,
+                        count: 0
+                    };
+                }
+                productStats[work.product].total += work.income;
+                productStats[work.product].count++;
+            });
+
+            const sortedProducts = Object.entries(productStats)
+                .sort((a, b) => b[1].total - a[1].total)
+                .slice(0, 5);
+
+            const topProductsDiv = document.getElementById('topProducts');
+            topProductsDiv.innerHTML = sortedProducts.map(([product, stats]) => `
+                <div class="analysis-item">
+                    <span class="label">${product}:</span>
+                    <span class="value">${stats.total} сом (${stats.count} шт)</span>
+                </div>
+            `).join('');
+
+            if (sortedProducts.length === 0) {
+                topProductsDiv.innerHTML = '<div class="analysis-item">Нет данных</div>';
+            }
+        }
+
+        // Обновление топа услуг
+        function updateTopServices() {
+            const serviceStats = {};
+            works.forEach(work => {
+                if (!serviceStats[work.service]) {
+                    serviceStats[work.service] = {
+                        total: 0,
+                        count: 0
+                    };
+                }
+                serviceStats[work.service].total += work.income;
+                serviceStats[work.service].count++;
+            });
+
+            const sortedServices = Object.entries(serviceStats)
+                .sort((a, b) => b[1].total - a[1].total)
+                .slice(0, 5);
+
+            const topServicesDiv = document.getElementById('topServices');
+            topServicesDiv.innerHTML = sortedServices.map(([service, stats]) => `
+                <div class="analysis-item">
+                    <span class="label">${service}:</span>
+                    <span class="value">${stats.total} сом (${stats.count} шт)</span>
+                </div>
+            `).join('');
+
+            if (sortedServices.length === 0) {
+                topServicesDiv.innerHTML = '<div class="analysis-item">Нет данных</div>';
+            }
+        }
+
+        // Инициализация при загрузке
+        init();
+    </script>
+</body>
+</html>
